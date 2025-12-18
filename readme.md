@@ -52,6 +52,7 @@ Your time is limited by **Causality**, a resource that drains the longer you exi
 
 This document describes the **planned core system**.  
 Implementation begins with:
+
 - floating movement
 - gravity simulation
 - pulse combat

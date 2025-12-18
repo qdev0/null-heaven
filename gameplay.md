@@ -24,6 +24,7 @@ Everything below is about how to implement this step by step, no code.
 ### 1.1 Main Core (Player Body)
 
 **Stored data:**
+
 - Position, velocity.
 - Mass / grav_strength.
 - Pulse radius.
@@ -33,6 +34,7 @@ Everything below is about how to implement this step by step, no code.
 - Causality efficiency (how much causality is spent per damage).
 
 **Behavior:**
+
 - Floaty movement via input:
   - Input accelerates the main core, not instant teleport.
 - Is affected by:
@@ -46,6 +48,7 @@ Everything below is about how to implement this step by step, no code.
     - Apply damage and optional knockback.
 
 **Important rule:**
+
 - Only this main core responds to player input.
 - Copies never listen to input.
 
@@ -54,12 +57,14 @@ Everything below is about how to implement this step by step, no code.
 ### 1.2 Copies (Autonomous Grav Cores)
 
 **Stored data:**
+
 - Position, velocity.
 - Mass / grav_strength (usually lower than main).
 - Pulse radius, interval, damage.
 - Movement behavior pattern.
 
 **Behavior:**
+
 - Movement is **autonomous**:
   - Example behaviors:
     - Orbit around main core at some radius.
@@ -70,6 +75,7 @@ Everything below is about how to implement this step by step, no code.
 - Do NOT consume or manipulate player input; they just react to forces.
 
 **Design note:**
+
 - Core logic for gravity + pulses should be shared between main core and copies, with:
   - A flag like `is_main` only affecting input and possibly some multipliers.
 
@@ -78,6 +84,7 @@ Everything below is about how to implement this step by step, no code.
 ### 1.3 Objects (Targets / Enemies)
 
 **Stored data:**
+
 - Position, velocity.
 - Mass (affects how much they’re pulled).
 - Base inward drift speed.
@@ -86,6 +93,7 @@ Everything below is about how to implement this step by step, no code.
 - Causality damage weight (how much causality is consumed when you hurt/kill them).
 
 **Behavior:**
+
 - Spawn at screen edges with:
   - Initial position just outside the visible area.
   - Initial velocity roughly toward the arena center.
@@ -105,10 +113,12 @@ Everything below is about how to implement this step by step, no code.
 ### 1.4 Light Pieces
 
 **Stored data:**
+
 - Position, velocity (small drift or static).
 - Amount of light value.
 
 **Behavior:**
+
 - Spawn at object death location.
 - Optionally lightly pulled by nearby cores.
 - Collected when:
@@ -122,6 +132,7 @@ Everything below is about how to implement this step by step, no code.
 ### 1.5 Global Systems
 
 #### Global Gravity Well
+
 - Center of the screen defined as world origin or a fixed point.
 - Applies a weak attractive force to:
   - Main core
@@ -132,6 +143,7 @@ Everything below is about how to implement this step by step, no code.
   - Player can still move freely anywhere.
 
 #### Causality
+
 - Session-wide resource:
   - `CausalityCurrent`
   - `CausalityMax`
@@ -145,6 +157,7 @@ Everything below is about how to implement this step by step, no code.
   - Maybe partial regen from specific events.
 
 **End condition for session:**
+
 - When `CausalityCurrent` reaches 0:
   - Session ends or transitions to a summary / meta-upgrade screen.
 
@@ -157,6 +170,7 @@ Everything below is about how to implement this step by step, no code.
 You need a system that scales to multiple cores and many objects without melting CPU.
 
 **For each object:**
+
 1. Start with base inward velocity (toward center).
 2. Add force from global center well.
 3. For each core (main + copies):
@@ -164,11 +178,13 @@ You need a system that scales to multiple cores and many objects without melting
      - Add attraction force toward that core.
 
 **For each core:**
+
 - Apply:
   - Global center gravity.
   - Drag/friction to prevent infinite acceleration.
 
 **Optimization-ready:**
+
 - Core list is small (1 + small number of copies).
 - Objects list can be large but each object only loops over cores (small N), not all objects → O(objects * cores) which is manageable.
 
@@ -187,6 +203,7 @@ Each core has an internal timer:
   - Reset `pulse_timer`.
 
 This is easily extended for:
+
 - Pulse upgrades (shorter interval, bigger radius, higher damage).
 - Special pulse types (slows, stuns, extra light drops).
 
@@ -197,12 +214,15 @@ This is easily extended for:
 ### 3.1 Basic Rules
 
 At session start:
+
 - `CausalityCurrent = CausalityMax`.
 
 Per second:
+
 - Subtract `causality_drain_per_second`.
 
 Per damage event:
+
 - Every time a core deals damage:
   - Compute `damage_cost = damage_amount * causality_per_damage`.
   - Subtract from `CausalityCurrent`.
