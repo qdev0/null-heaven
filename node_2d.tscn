@@ -1,0 +1,94 @@
+[gd_scene load_steps=9 format=3 uid="uid://cu6ycucu6k5w2"]
+
+[ext_resource type="Shader" uid="uid://bkoln2uddptmi" path="res://player.gdshader" id="1_0e48y"]
+[ext_resource type="Script" uid="uid://cemjjdd1rxbqx" path="res://Scripts/Main.cs" id="1_0hol4"]
+[ext_resource type="Script" uid="uid://3n8yuk5gjmwd" path="res://Scripts/Player.cs" id="1_epypp"]
+[ext_resource type="Shader" uid="uid://crb6ra32ndoas" path="res://LensingDisc.gdshader" id="2_epypp"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_y32ns"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_epypp"]
+shader = ExtResource("1_0e48y")
+shader_parameter/disc_radius = 0.5
+shader_parameter/saturation = 1.4
+shader_parameter/brightness = 1.2
+shader_parameter/radial_power = 1.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_q6r6c"]
+shader = ExtResource("2_epypp")
+shader_parameter/radius = 0.35
+shader_parameter/feather = 0.02
+shader_parameter/lens_strength = 0.06
+shader_parameter/lens_mix = 0.4
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wtcfe"]
+
+[node name="Node2D" type="Node2D"]
+script = ExtResource("1_0hol4")
+
+[node name="Player" type="CharacterBody2D" parent="."]
+script = ExtResource("1_epypp")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+shape = SubResource("CircleShape2D_y32ns")
+
+[node name="PlayerDisc" type="ColorRect" parent="Player"]
+material = SubResource("ShaderMaterial_epypp")
+custom_minimum_size = Vector2(64, 64)
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="LensingDisc" type="ColorRect" parent="Player"]
+z_index = 1
+material = SubResource("ShaderMaterial_q6r6c")
+offset_right = 96.0
+offset_bottom = 96.0
+
+[node name="Floor" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape2D_wtcfe")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="PauseMenu" type="Control" parent="CanvasLayer"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="CanvasLayer/PauseMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -3.5
+offset_bottom = -3.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="CanvasLayer/PauseMenu/CenterContainer"]
+custom_minimum_size = Vector2(255, 100)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PauseMenu/CenterContainer/Panel"]
+custom_minimum_size = Vector2(255, 0)
+layout_mode = 0
+offset_right = 38.0
+offset_bottom = 47.0
+
+[node name="TitleLabel" type="Label" parent="CanvasLayer/PauseMenu/CenterContainer/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Start"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="CanvasLayer/PauseMenu/CenterContainer/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Resume"
+
+[node name="QuitButton" type="Button" parent="CanvasLayer/PauseMenu/CenterContainer/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Quit"
